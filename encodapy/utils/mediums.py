@@ -81,13 +81,17 @@ def get_medium_parameter(
 
     if medium is Medium.WATER:
         if temperature < WATER_TEMPERATURE_MIN:
-            logger.error("Attention! Temperature to low!")
+            logger.error(
+                f"Attention! Temperature too low: {temperature} degree Celsius!"
+            )
             raise ValueError(
                 f"Temperature of {temperature} degree Celsius is too low "
                 "to calculate medium parameters for water"
             )
         if temperature > WATER_TEMPERATURE_MAX:
-            logger.error("Attention! Temperature to hight!")
+            logger.error(
+                f"Attention! Temperature too high: {temperature} degree Celsius!"
+            )
             raise ValueError(
                 f"Temperature of {temperature} degree Celsius is too high "
                 "to calculate medium parameters for water"
