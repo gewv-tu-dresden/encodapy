@@ -1,0 +1,20 @@
+{
+    "name": "docker_smoke_test",
+    "interfaces": {
+        "mqtt": false,
+        "fiware": false,
+        "file": true
+    },
+    "inputs": [],
+    "outputs": [],
+    "staticdata": [],
+    "controller_components": [],
+    "time_settings": {
+        "calculation": {
+            "timerange": 1,
+            "timerange_unit": "minute",
+            "sampling_time": 10,
+            "sampling_time_unit": "second"
+        }
+    }
+}

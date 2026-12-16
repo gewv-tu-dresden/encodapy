@@ -146,7 +146,7 @@ jobs:
       - name: Run integration tests
         run: |
           poetry run pytest \
-            -m "integration or docker" \
+            -m "(integration or docker) and not docker_image" \
             -v \
             --cov=encodapy \
             --cov-report=xml \
@@ -166,11 +166,51 @@ jobs:
         if: always()
         run: docker system prune -f
 
+  # Build and smoke-test the production Docker image
+  docker-image-test:
+    name: docker image build and smoke test
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+        with:
+          version: 2.5.1
+          virtualenvs-create: true
+          virtualenvs-in-project: true
+
+      - name: Cache dependencies
+        id: cache-deps
+        uses: actions/cache@v6
+        with:
+          path: .venv
+          key: pydeps-docker-image-${{ runner.os }}-${{ hashFiles('**/poetry.lock') }}
+
+      - name: Install dependencies
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: poetry install --no-interaction --with dev
+
+      - name: Run Docker image smoke test
+        run: poetry run pytest -m docker_image -v
+        timeout-minutes: 20
+
+      - name: Clean up Docker images
+        if: always()
+        run: docker system prune -af
+
   # Gate job with a stable name: make this one the required status check
   # in branch protection, so matrix/job changes never break the protection
   ci:
     name: All tests passed
-    needs: [unit-tests, docs-build-test, integration-tests]
+    needs: [unit-tests, docs-build-test, integration-tests, docker-image-test]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:

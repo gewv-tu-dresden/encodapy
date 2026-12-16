@@ -89,6 +89,7 @@ python_files = ["test_*.py"]
 markers = [
     "integration: tests with optional external runtime dependencies",
     "docker: tests requiring Docker containers via testcontainers",
+    "docker_image: tests that build and smoke-test the production Docker image",
     "slow: tests that take a long time to run",
 ]
 
