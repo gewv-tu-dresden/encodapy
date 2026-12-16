@@ -53,14 +53,14 @@ def get_medium_parameter(
            - "Zustandswerte Luft Wasser Dampf"  ISBN 3-345-00487-9
 
        The Glück approximation is only reasonably accurate from around
-       10 degree Celsius upward. Temperatures between
+       10 degrees Celsius upward. Temperatures between
        WATER_TEMPERATURE_MIN and WATER_ACCURATE_TEMPERATURE_MIN are still
        calculated, but a warning is logged and the results should be treated
        with care. A property library like CoolProp could provide reliable
        calculations across a wider range of temperatures and media.
 
     Args:
-        medium (Mediums): The medium
+        medium (Medium): The medium
         temperature : float = None
 
     Returns:
@@ -69,7 +69,7 @@ def get_medium_parameter(
     Raises:
         ValueError: If the medium is not available, the temperature is outside
             the supported range (WATER_TEMPERATURE_MIN to
-            WATER_TEMPERATURE_MAX degree Celsius for water) or the
+            WATER_TEMPERATURE_MAX degrees Celsius for water) or the
             medium does not support temperature-dependent calculations
     """
     if medium not in MEDIUM_VALUES:
@@ -82,36 +82,36 @@ def get_medium_parameter(
     if medium is Medium.WATER:
         if temperature < WATER_TEMPERATURE_MIN:
             logger.error(
-                f"Attention! Temperature too low: {temperature} degree Celsius!"
+                f"Warning! Temperature too low: {temperature} degrees Celsius!"
             )
             raise ValueError(
-                f"Temperature of {temperature} degree Celsius is too low "
+                f"Temperature of {temperature} degrees Celsius is too low "
                 "to calculate medium parameters for water"
             )
         if temperature > WATER_TEMPERATURE_MAX:
             logger.error(
-                f"Attention! Temperature too high: {temperature} degree Celsius!"
+                f"Warning! Temperature too high: {temperature} degrees Celsius!"
             )
             raise ValueError(
-                f"Temperature of {temperature} degree Celsius is too high "
+                f"Temperature of {temperature} degrees Celsius is too high "
                 "to calculate medium parameters for water"
             )
         if temperature < WATER_ACCURATE_TEMPERATURE_MIN:
             logger.warning(
-                f"Temperature of {temperature} degree Celsius is below "
-                f"{WATER_ACCURATE_TEMPERATURE_MIN} degree Celsius; the Glück "
+                f"Temperature of {temperature} degrees Celsius is below "
+                f"{WATER_ACCURATE_TEMPERATURE_MIN} degrees Celsius; the Glück "
                 "approximation is only reasonably accurate from around "
-                f"{WATER_ACCURATE_TEMPERATURE_MIN} degree Celsius upward"
+                f"{WATER_ACCURATE_TEMPERATURE_MIN} degrees Celsius upward"
             )
 
-        # rho aproximation of Glück [kg/m³]:
+        # rho approximation of Glück [kg/m³]:
         rho_calc = (
             1.002045 * 1000
             - 1.029905 * 0.1 * temperature
             - 3.698162 * 0.001 * temperature**2
             + 3.991053 * 0.000001 * temperature**3
         )
-        # cp aproximation of Glück [kJ/kgK]:
+        # cp approximation of Glück [kJ/kgK]:
         cp_calc = (
             4.177375
             - 2.144614 * 0.000001 * temperature
